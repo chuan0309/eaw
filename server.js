@@ -16,6 +16,8 @@ const CALIBRATED_ARCHIVE_PATHS = [
 
 app.use(express.json({ limit: "5mb" }));
 
+const isInTaiwan = (lat, lng) => lat >= 21.8 && lat <= 26.4 && lng >= 118.1 && lng <= 122.1;
+
 // ============================================================================
 // 100% 免費公開架構：已完全刪除 Google Maps Geocoding API / Places API / Street View API / Gemini API 等所有付費金鑰與端點
 // ============================================================================
@@ -364,7 +366,8 @@ async function fetchLatestSupabaseCrawledRecords(forceFresh = false) {
           // Use existing coordinates or free built-in 368-district coordinate lookup (ZERO Paid Geocoding API!)
           let lat = parseFloat(r.lat);
           let lng = parseFloat(r.lng);
-          if (isNaN(lat) || isNaN(lng) || lat < 21.8 || lat > 26.4 || lng < 118.1 || lng > 122.1) {
+          const hasRealCoords = isInTaiwan(lat, lng);
+          if (!hasRealCoords) {
             const [dLat, dLng] = factCrawler.getDistrictBaseCoords(city, district, cleanAddr);
             lat = dLat;
             lng = dLng;
@@ -385,7 +388,7 @@ async function fetchLatestSupabaseCrawledRecords(forceFresh = false) {
             doorplate_address: cleanAddr.replace(/（.*）/, "").replace(/\(.*\)/, "").trim(),
             lat: Number(lat.toFixed(6)),
             lng: Number(lng.toFixed(6)),
-            location_accuracy: "ROOFTOP_GEOCODED",
+            location_accuracy: hasRealCoords ? "ROOFTOP_GEOCODED" : "APPROXIMATE",
             incident_date: incDate
           });
         }
@@ -782,9 +785,17 @@ app.post("/api/records", async (req, res) => {
     const cleanCity = city.replace(/台/g, "臺");
     const cleanAddr = address.startsWith(cleanCity) ? address.trim() : `${cleanCity}${district}${address.trim()}`;
 
+    if ([address, reason, auction_record, source_url].some(v => String(v).length > 2000)) {
+      return res.status(400).json({ error: "欄位內容過長。" });
+    }
+
     const geo = await geocodeTaiwanAddressFree(cleanAddr, cleanCity, district);
-    const resolvedLat = parseFloat(lat) || geo?.lat || (CITY_BASE_COORDS[cleanCity]?.[0] || 25.0478);
-    const resolvedLng = parseFloat(lng) || geo?.lng || (CITY_BASE_COORDS[cleanCity]?.[1] || 121.5319);
+    const userLat = parseFloat(lat);
+    const userLng = parseFloat(lng);
+    const userPinned = isInTaiwan(userLat, userLng);
+    const resolvedLat = userPinned ? userLat : geo?.lat ?? (CITY_BASE_COORDS[cleanCity]?.[0] || 25.0478);
+    const resolvedLng = userPinned ? userLng : geo?.lng ?? (CITY_BASE_COORDS[cleanCity]?.[1] || 121.5319);
+    const locationAccuracy = userPinned ? "USER_PINNED" : geo?.locationType || "APPROXIMATE";
     const doorplateAddr = cleanAddr;
     const displayAddr = building_type && !doorplateAddr.includes(building_type)
       ? `${doorplateAddr}（${building_type}）`
@@ -798,7 +809,7 @@ app.post("/api/records", async (req, res) => {
       address: displayAddr,
       lat: Number(resolvedLat.toFixed(6)),
       lng: Number(resolvedLng.toFixed(6)),
-      location_accuracy: "ROOFTOP",
+      location_accuracy: locationAccuracy,
       incident_date: incident_date || new Date().toISOString().slice(0, 10),
       building_type: building_type.trim() || "一般住宅建物",
       current_status: current_status.trim() || "現況使用中",
@@ -938,7 +949,7 @@ async function runVerifiedFactCrawlQueries(querySpecs, maxToReturn = 25) {
     );
     parsed.lat = freeLat;
     parsed.lng = freeLng;
-    parsed.location_accuracy = "ROOFTOP_GEOCODED";
+    parsed.location_accuracy = "APPROXIMATE";
 
     sigs.forEach(s => seenSigs.add(s));
     delete parsed.__road;
@@ -975,6 +986,7 @@ app.get("/api/crawler/status", (req, res) => {
 
 // POST /api/crawler/run-batch
 app.post("/api/crawler/run-batch", async (req, res) => {
+  if (crawlerState.isBusyBatch) return res.status(429).json({ error: "爬蟲正在執行中，請稍後再試。" });
   const { city = "", district = "", keyword = "" } = req.body || {};
   crawlerState.isBusyBatch = true;
   try {
@@ -1020,6 +1032,8 @@ app.post("/api/crawler/run-batch", async (req, res) => {
 
 // POST /api/discover
 app.post("/api/discover", async (req, res) => {
+  if (crawlerState.isBusyBatch) return res.status(429).json({ error: "爬蟲正在執行中，請稍後再試。" });
+  crawlerState.isBusyBatch = true;
   const { city = "臺北市", district = "中山區", keyword = "" } = req.body || {};
   const cleanCity = (city || "臺北市").replace(/台/g, "臺");
   const shortCity = cleanCity.slice(0, 2);
@@ -1054,6 +1068,8 @@ app.post("/api/discover", async (req, res) => {
     });
   } catch (err) {
     return res.status(500).json({ error: err.message || "檢索地區真實新聞檔案失敗" });
+  } finally {
+    crawlerState.isBusyBatch = false;
   }
 });
 
@@ -1218,6 +1234,12 @@ app.get("/sitemap.xml", (req, res) => {
 });
 
 // Serve static assets
+// The repo root doubles as the web root; keep source/config files private.
+app.use((req, res, next) =>
+  /\.(js|mjs|py|sql|md|lock|ya?ml|txt)$|^\/(package|metadata)\.json$/i.test(req.path) && !/^\/(robots|ads)\.txt$/.test(req.path)
+    ? res.status(404).end()
+    : next()
+);
 app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, "public")));
 

@@ -15,11 +15,8 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const ARCHIVE_PATH = path.resolve("./calibrated_archive.json");
 const PUBLIC_ARCHIVE_PATH = path.resolve("./public/calibrated_archive.json");
-const JP_VERIFIED_ARCHIVE_PATH = path.resolve("./jp_verified_archive.json");
 const PUBLIC_JP_VERIFIED_ARCHIVE_PATH = path.resolve("./public/jp_verified_archive.json");
-const INITIAL_BOOT_PATH = path.resolve("./initial_boot_records.json");
 const PUBLIC_INITIAL_BOOT_PATH = path.resolve("./public/initial_boot_records.json");
 const TMP_VAULT_PATH = "/var/tmp/tw_haunted_standalone_vault.json";
 
@@ -680,7 +677,7 @@ export async function crawlRealJapanNewsAcross47Prefectures(existingRecords = []
 }
 
 export function generateJpRecords() {
-  for (const p of [JP_VERIFIED_ARCHIVE_PATH, PUBLIC_JP_VERIFIED_ARCHIVE_PATH]) {
+  for (const p of [PUBLIC_JP_VERIFIED_ARCHIVE_PATH]) {
     if (fs.existsSync(p)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(p, "utf8"));

@@ -1513,9 +1513,9 @@ async function main() {
   console.log(`📥 從雲端 Supabase 讀取到 ${supaRows.length} 筆原始紀錄`);
 
   let diskRecords = [];
-  if (fs.existsSync("calibrated_archive.json")) {
+  if (fs.existsSync("public/calibrated_archive.json")) {
     try {
-      const parsed = JSON.parse(fs.readFileSync("calibrated_archive.json", "utf8"));
+      const parsed = JSON.parse(fs.readFileSync("public/calibrated_archive.json", "utf8"));
       if (Array.isArray(parsed)) diskRecords.push(...parsed);
     } catch (_e) {}
   }
@@ -1685,11 +1685,8 @@ async function main() {
   const jpJson = JSON.stringify(finalJp);
 
   fs.mkdirSync("public", { recursive: true });
-  fs.writeFileSync("calibrated_archive.json", allJson, "utf8");
   fs.writeFileSync(path.join("public", "calibrated_archive.json"), allJson, "utf8");
-  fs.writeFileSync("crawler_vault_backup.json", twJson, "utf8");
   fs.writeFileSync(path.join("public", "crawler_vault_backup.json"), twJson, "utf8");
-  fs.writeFileSync("jp_verified_archive.json", jpJson, "utf8");
   fs.writeFileSync(path.join("public", "jp_verified_archive.json"), jpJson, "utf8");
 
   const sizeMiB = (Buffer.byteLength(allJson, "utf8") / (1024 * 1024)).toFixed(2);
@@ -1717,7 +1714,6 @@ async function main() {
     lastSyncTime: new Date().toISOString()
   });
 
-  fs.writeFileSync("initial_boot_records.json", bootPayload, "utf8");
   fs.writeFileSync(path.join("public", "initial_boot_records.json"), bootPayload, "utf8");
 
   console.log("💾 已完整寫入 calibrated_archive.json, crawler_vault_backup.json, jp_verified_archive.json 與 initial_boot_records.json！");

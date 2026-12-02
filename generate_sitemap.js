@@ -293,10 +293,7 @@ export function generateAndWriteSitemapFiles(records = [], opts = {}) {
   const baseUrl = (typeof opts === "string" ? opts : (opts.baseUrl || "https://chuancn.org")).replace(/\/$/, "");
   const { xml, totalUrls, caseCount } = buildSitemapXml(records, baseUrl);
   try {
-    fs.writeFileSync(path.join(__dirname, "sitemap.xml"), xml, "utf8");
-    if (fs.existsSync(path.join(__dirname, "public"))) {
-      fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), xml, "utf8");
-    }
+    fs.writeFileSync(path.join(__dirname, "public", "sitemap.xml"), xml, "utf8");
   } catch (_e) {}
 
   try {
@@ -304,10 +301,10 @@ export function generateAndWriteSitemapFiles(records = [], opts = {}) {
     if (fs.existsSync(baseHtmlPath)) {
       const baseHtml = fs.readFileSync(baseHtmlPath, "utf8");
       const routes = [
-        { key: "zh-tw", dirs: [path.join(__dirname, "zh-tw"), path.join(__dirname, "public", "zh-tw")] },
-        { key: "ko", dirs: [path.join(__dirname, "ko"), path.join(__dirname, "public", "ko")] },
-        { key: "ja", dirs: [path.join(__dirname, "ja"), path.join(__dirname, "public", "ja")] },
-        { key: "en", dirs: [path.join(__dirname, "en"), path.join(__dirname, "public", "en")] }
+        { key: "zh-tw", dirs: [path.join(__dirname, "public", "zh-tw")] },
+        { key: "ko", dirs: [path.join(__dirname, "public", "ko")] },
+        { key: "ja", dirs: [path.join(__dirname, "public", "ja")] },
+        { key: "en", dirs: [path.join(__dirname, "public", "en")] }
       ];
       for (const r of routes) {
         const localized = buildLocalizedIndexHtml(baseHtml, r.key, baseUrl);
@@ -329,7 +326,7 @@ export function generateAndWriteSitemapFiles(records = [], opts = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   let records = [];
   for (const fname of ["calibrated_archive.json", "crawler_vault_backup.json"]) {
-    const p = path.join(__dirname, fname);
+    const p = path.join(__dirname, "public", fname);
     if (fs.existsSync(p)) {
       try {
         const parsed = JSON.parse(fs.readFileSync(p, "utf8"));

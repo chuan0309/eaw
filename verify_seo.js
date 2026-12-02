@@ -38,7 +38,7 @@ async function runVerification() {
   };
 
   // Check 1: Sitemap file exists and contains only canonical URLs
-  const sitemapPath = path.join(__dirname, "sitemap.xml");
+  const sitemapPath = path.join(__dirname, "public", "sitemap.xml");
   const sitemapExists = fs.existsSync(sitemapPath);
   const sitemapXml = sitemapExists ? fs.readFileSync(sitemapPath, "utf-8") : "";
   const locMatches = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);

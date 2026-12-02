@@ -2853,7 +2853,7 @@
           <div class="grid grid-cols-2 gap-1.5 mb-2.5 text-xs">
             <div class="bg-slate-50 p-2 rounded border border-slate-200">
               <span class="block text-[10px] text-slate-500">${t("lbl_date")}</span>
-              <span class="font-mono font-bold text-red-700 tabular-nums">${item.incident_date || "Historical"}</span>
+              <span class="font-mono font-bold text-red-700 tabular-nums">${item.incident_date || (currentLang === "zh-TW" ? "不詳" : "Unknown")}</span>
             </div>
             <div class="bg-slate-50 p-2 rounded border border-slate-200">
               <span class="block text-[10px] text-slate-500">${t("lbl_bldg_type")}</span>
@@ -4018,7 +4018,7 @@
       document.getElementById("drawer-title").textContent = localizedAddr;
       document.getElementById("drawer-doorplate-text").textContent = currentLang === "zh-TW" ? details.doorplate : localizedAddr;
       document.getElementById("drawer-region").textContent = `${cityLabel} · ${distLabel}`;
-      document.getElementById("drawer-date").textContent = item.incident_date || (item.incidentYear ? `${item.incidentYear}` : "Historical");
+      document.getElementById("drawer-date").textContent = item.incident_date || (item.incidentYear ? `${item.incidentYear}` : (currentLang === "zh-TW" ? "不詳" : "Unknown"));
       document.getElementById("drawer-building-type").textContent = localizeBuildingType(item.building_type, item);
       document.getElementById("drawer-current-status").textContent = localizeCurrentStatus(item.current_status, item);
       document.getElementById("drawer-reason").textContent = localizeCaseReasonPreview(item);

@@ -3990,7 +3990,9 @@
       const merged = item.merged_count || 1;
       return [
         `本案位於${details.doorplate || item.address || ""}${bldg ? `，建物類型為${bldg}` : ""}${date ? `，案發日期 ${date}` : ""}，分類為「${tCategoryLabel(item.normalizedCat)}」。`,
-        host
+        item.db_source === "MOI_OPEN_DATA"
+          ? "資料來源為內政部實價登錄開放資料，可到 lvr.land.moi.gov.tw 用地址查詢這筆交易。"
+          : host
           ? `原始報導來自 ${host}，可點下方「查看此案原始新聞報導」閱讀全文。`
           : "此筆紀錄目前沒有附上原始報導連結，建議用下方的新聞檔案庫與司法院查證按鈕自行核對。",
         merged > 1 ? `同一路段／社區共整合 ${merged} 筆歷年事故紀錄（見下方時間軸），不同紀錄可能是不同戶別或不同年份的事件。` : "",
@@ -4108,7 +4110,7 @@
 
       const extLinksBox = document.getElementById("drawer-external-links");
       extLinksBox.innerHTML = `
-        ${details.directSourceUrl ? `<a href="${details.directSourceUrl}" target="_blank" rel="noopener noreferrer" class="col-span-2 py-2.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-center font-semibold transition-colors flex items-center justify-center gap-1.5"><span>${t("ext_btn_orig")}</span></a>` : ""}
+        ${details.directSourceUrl ? `<a href="${details.directSourceUrl}" target="_blank" rel="noopener noreferrer" class="col-span-2 py-2.5 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-center font-semibold transition-colors flex items-center justify-center gap-1.5"><span>${item.db_source === "MOI_OPEN_DATA" && currentLang === "zh-TW" ? "🏛️ 到內政部實價登錄查詢 ↗" : t("ext_btn_orig")}</span></a>` : ""}
         <a href="${details.googleNewsUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-center font-semibold transition-colors flex items-center justify-center gap-1"><span>${t("ext_btn_news")}</span></a>
         <a href="${details.judicialSearchUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-center font-semibold transition-colors flex items-center justify-center gap-1"><span>${t("ext_btn_judicial")}</span></a>
         <a href="${details.googleSearchUrl}" target="_blank" rel="noopener noreferrer" class="py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-center font-semibold transition-colors flex items-center justify-center gap-1"><span>${t("ext_btn_web")}</span></a>

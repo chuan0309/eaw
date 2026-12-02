@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = 3000;
 const CALIBRATED_ARCHIVE_PATHS = [
-  path.join(__dirname, "calibrated_archive.json"),
+  path.join(__dirname, "public", "calibrated_archive.json"),
   "/calibrated_archive.json"
 ];
 

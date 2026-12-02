@@ -1234,17 +1234,10 @@ app.get("/sitemap.xml", (req, res) => {
 });
 
 // Serve static assets
-// The repo root doubles as the web root; keep source/config files private.
-app.use((req, res, next) =>
-  /\.(js|mjs|py|sql|md|lock|ya?ml|txt)$|^\/(package|metadata)\.json$/i.test(req.path) && !/^\/(robots|ads)\.txt$/.test(req.path)
-    ? res.status(404).end()
-    : next()
-);
-app.use(express.static(__dirname));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("*", (req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
+  res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
 app.listen(PORT, "0.0.0.0", () => {

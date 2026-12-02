@@ -300,7 +300,7 @@ export function generateAndWriteSitemapFiles(records = [], opts = {}) {
   } catch (_e) {}
 
   try {
-    const baseHtmlPath = path.join(__dirname, "index.html");
+    const baseHtmlPath = path.join(__dirname, "public", "index.html");
     if (fs.existsSync(baseHtmlPath)) {
       const baseHtml = fs.readFileSync(baseHtmlPath, "utf8");
       const routes = [

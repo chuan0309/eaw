@@ -1668,7 +1668,8 @@ async function main() {
   const insertedCount = await upsertSupabaseBatch(Array.from(validMap.values()), keptSupaFingerprints);
   console.log(`☁️ 已同步新增 ${insertedCount} 筆實證案件至雲端 Supabase`);
 
-  const finalAll = Array.from(validMap.values());
+  // Records without a real article link stay out of the public archive (see hide_unsourced.py).
+  const finalAll = Array.from(validMap.values()).filter(r => /^http/.test(r.source_url || "") && !String(r.source_url).includes("/search?"));
   const finalTw = finalAll.filter(r => r.country === "TW");
   const finalJp = finalAll.filter(r => r.country === "JP");
 

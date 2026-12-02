@@ -74,8 +74,9 @@ def season_hits(season):
             if len(r) <= col["備註"]:
                 continue
             seg = haunted_note(r[col["備註"]])
-            addr = unicodedata.normalize("NFKC", r[col["土地位置建物門牌"]])
-            if not seg or "號" not in addr:  # land-only plots have no doorplate
+            addr = unicodedata.normalize("NFKC", r[col["土地位置建物門牌"]]).replace("巿", "市")
+            addr = re.sub(r"^(\S{2}市)\1", r"\1", addr)  # 新竹市新竹市… in district-less cities
+            if not seg or "號" not in addr or "地號" in addr:  # land-only plots have no doorplate
                 continue
             hits.append({"code": m.group(1), "district": r[col["鄉鎮市區"]], "address": addr,
                          "date": r[col["交易年月日"]], "note": seg, "no": r[col["編號"]],
@@ -100,7 +101,7 @@ def geocode(query, cache):
 def locate(city, district, addr, cache):
     """Road/lane level is the best OSM has in Taiwan; never claim rooftop."""
     road = re.sub(r"\d+(之\d+)?號.*$", "", addr)
-    road = road if road.startswith(city) else f"{city}{district}{road}"
+    road = road if re.match(r"^[\u4e00-\u9fff]{2}[縣市]", road) else f"{city}{district}{road}"
     lane_cut = re.sub(r"\d+弄$", "", road)
     road_only = re.sub(r"\d+巷.*$", "", road)
     for q in dict.fromkeys([road, lane_cut, road_only]):
@@ -112,7 +113,9 @@ def locate(city, district, addr, cache):
 
 def to_record(h, cache):
     city = CITY[h["code"]]
-    addr = h["address"] if h["address"].startswith(city) else f"{city}{h['district']}{h['address']}"
+    has_admin = re.match(r"^[\u4e00-\u9fff]{2}[縣市]", h["address"])  # may be a pre-2010 county name
+    district = "" if h["district"] == city else h["district"]
+    addr = h["address"] if has_admin else f"{city}{district}{h['address']}"
     pos, road = locate(city, h["district"], h["address"], cache)
     if not pos:
         return None

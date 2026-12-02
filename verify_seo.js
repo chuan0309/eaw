@@ -64,7 +64,7 @@ async function runVerification() {
   recordCheck("Mobile Fast-Boot Payload (initial_boot_records.json)", bootValid, bootInfo);
 
   // Check 3: Homepage HTML SEO & JSON-LD checks
-  const indexHtmlPath = path.join(__dirname, "index.html");
+  const indexHtmlPath = path.join(__dirname, "public", "index.html");
   const indexHtml = fs.readFileSync(indexHtmlPath, "utf-8");
   const homeCanonicals = Array.from(indexHtml.matchAll(/<link[^>]+rel=["']canonical["'][^>]*>/gi));
   const hasWebAppWarningType = indexHtml.includes('"@type": "WebApplication"');

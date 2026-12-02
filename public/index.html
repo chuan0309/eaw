@@ -581,6 +581,7 @@
           </dl>
           <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
             <p id="drawer-reason" class="text-xs text-slate-700 leading-relaxed"></p>
+            <p id="drawer-reason-context" class="text-xs text-slate-600 leading-relaxed"></p>
             <div id="drawer-auction-box" class="pt-2 border-t border-slate-200 text-[11px] text-slate-600"></div>
           </div>
         </div>
@@ -3980,6 +3981,23 @@
       return Math.round((toDeg(Math.atan2(y, x)) + 360) % 360);
     }
 
+    // Longer zh summary built only from fields the record already has (no invented facts).
+    function buildCaseContextZh(item, details) {
+      const bldg = String(item.building_type || "").trim();
+      const date = item.incident_date || (item.incidentYear ? String(item.incidentYear) : "");
+      let host = "";
+      try { host = item.source_url ? new URL(item.source_url).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+      const merged = item.merged_count || 1;
+      return [
+        `本案位於${details.doorplate || item.address || ""}${bldg ? `，建物類型為${bldg}` : ""}${date ? `，案發日期 ${date}` : ""}，分類為「${tCategoryLabel(item.normalizedCat)}」。`,
+        host
+          ? `原始報導來自 ${host}，可點下方「查看此案原始新聞報導」閱讀全文。`
+          : "此筆紀錄目前沒有附上原始報導連結，建議用下方的新聞檔案庫與司法院查證按鈕自行核對。",
+        merged > 1 ? `同一路段／社區共整合 ${merged} 筆歷年事故紀錄（見下方時間軸），不同紀錄可能是不同戶別或不同年份的事件。` : "",
+        "以上整理自公開資料，地址可能只標到路段，實際狀況請以官方紀錄與現場查證為準。"
+      ].filter(Boolean).join("");
+    }
+
     async function openCaseDossier(item) {
       currentDossierItem = item;
       isInteractiveSvOpen = false;
@@ -4004,6 +4022,8 @@
       document.getElementById("drawer-building-type").textContent = localizeBuildingType(item.building_type, item);
       document.getElementById("drawer-current-status").textContent = localizeCurrentStatus(item.current_status, item);
       document.getElementById("drawer-reason").textContent = localizeCaseReasonPreview(item);
+      const reasonCtxEl = document.getElementById("drawer-reason-context");
+      if (reasonCtxEl) reasonCtxEl.textContent = currentLang === "zh-TW" ? buildCaseContextZh(item, details) : "";
 
 
       const cleanRecordNote = localizeAuctionNote(item);

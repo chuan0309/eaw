@@ -1,0 +1,33 @@
+name: 司法院裁判書凶宅匯入
+
+on:
+  schedule:
+    - cron: '10 17 * * *'  # 01:10 Taiwan time; the API only answers 00:00-06:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Import judgments
+        env:
+          JUDICIAL_USER: ${{ secrets.JUDICIAL_USER }}
+          JUDICIAL_PASSWORD: ${{ secrets.JUDICIAL_PASSWORD }}
+        run: python -u judicial_import.py
+
+      - name: Commit results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A public data
+          git diff --staged --quiet || (git commit -m "Auto-update: 司法院裁判書凶宅匯入 [skip ci]" && git pull --rebase --autostash origin main && git push)
